@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CSE Job Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            margin: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        h1 {
+            color: #4361ee;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        .subtitle {
+            color: #3f37c9;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+        .overview {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+            text-align: center;
+            line-height: 1.6;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .dashboard-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #4361ee;
+        }
+        .dashboard-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .dashboard-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .about-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #4361ee;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .about-btn:hover {
+            background: #3f37c9;
+            transform: rotate(360deg);
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #666;
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 1000px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #666;
+        }
+        .modal-header {
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        .chart-overview {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+        #loaderModal {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4361ee;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .analysis {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 30px;
+        }
+        .analysis h3 {
+            color: #3f37c9;
+            margin-bottom: 15px;
+        }
+        .analysis p {
+            margin-bottom: 15px;
+            line-height: 1.7;
+        }
+
+        .about-btn {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: #4361ee;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .about-btn:hover {
+            background: #3f37c9;
+        }
+
+        /* Full-screen About section */
+        .about-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f0f4ff;
+            padding: 40px;
+            overflow-y: auto;
+            z-index: 1000;
+            font-size: 16px;
+            color: #333;
+            line-height: 1.6;
+        }
+        .about-page h2 {
+            font-size: 2rem;
+            color: #3f37c9;
+            margin-bottom: 20px;
+        }
+        .about-page p {
+            margin-top: 15px;
+        }
+
+        /* Close button for About page */
+        .close-about-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            background: #3f37c9;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .close-about-btn:hover {
+            background: #4361ee;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CSE Job Dashboard</h1>
+        <p class="subtitle">Interactive visualization of job market trends in the tech industry</p>
+    </div>
+
+    <div class="overview">
+        <h2>Project Overview</h2>
+        <p>This dashboard provides comprehensive insights into the current CSE job market trends. Through interactive visualizations, 
+        you can explore job distributions by title and location, compare salary ranges across different positions, 
+        and analyze job concentration in various tech hubs. Our analysis helps job seekers, recruiters, and industry 
+        analysts make data-driven decisions about technology careers and hiring strategies.</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card" onclick="openModal('jobs-by-title')">
+            <div class="card-icon">📊</div>
+            <h3>Jobs by Title</h3>
+            <p>Discover the distribution of tech jobs across different roles</p>
+        </div>
+        
+        <div class="dashboard-card" onclick="openModal('jobs-by-location')">
+            <div class="card-icon">🌎</div>
+            <h3>Jobs by Location</h3>
+            <p>Explore job opportunities across various cities and regions</p>
+        </div>
+        
+        <div class="dashboard-card" onclick="openModal('jobs-by-salary')">
+            <div class="card-icon">💰</div>
+            <h3>Jobs by Salary</h3>
+            <p>Compare salary ranges for different tech positions</p>
+        </div>
+        
+        <div class="dashboard-card" onclick="openModal('job-trends')">
+            <div class="card-icon">📈</div>
+            <h3>Job Trends</h3>
+            <p>Analyze job distribution trends across top tech hubs</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 CSE Job Market Analysis</p>
+    </div>
+    <button class="about-btn" onclick="toggleAbout()">About</button>
+
+    <!-- Full-Screen About Page -->
+    <div class="about-page" id="aboutPage">
+        <button class="close-about-btn" onclick="closeAbout()">Close</button>
+        <section id="about" style="padding: 40px; border-radius: 10px;">
+            <h2>About Us</h2>
+            <p>
+                We are a team of Computer Science students on a mission to make job insights accessible and meaningful for everyone.
+                Our goal is to analyze and present data to help students understand:
+            </p>
+            <ul style="font-size: 16px; color: #444; line-height: 1.6; padding-left: 20px;">
+                <li>🧭 Which job roles are in demand in different areas</li>
+                <li>💼 Which CSE job fields have the highest availability</li>
+                <li>📍 Where are the most job opportunities located</li>
+                <li>💰 Which jobs offer the highest salaries</li>
+            </ul>
+            <p>
+                We’ve collected and analyzed data from over <strong>1000+ locations and job listings</strong> to help students navigate their career path smarter.
+                From job availability trends to salary comparisons, we aim to provide a clear view of the job market.
+            </p>
+            <p>
+                Our platform is built to guide students on where to search and what to aim for — whether it’s AI, Web Development, Data Science, or any other CSE domain.This website is made by our team:-
+                <li>Bhagwati</li>
+                <li>Manoj Dewada</li>
+                <li>Tamnna Parveen</li>
+            </p>
+        </section>
+    </div>
+
+    <!-- Graph Modal -->
+    <div id="graphModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div class="modal-header">
+                <h2 id="modalTitle">Graph Title</h2>
+            </div>
+            <div class="chart-overview" id="chartOverview">
+                Loading chart overview...
+            </div>
+            <div class="modal-body">
+                <div id="loaderModal">
+                    <div class="loader"></div>
+                </div>
+                <canvas id="chartCanvas" width="1000" height="500"></canvas>
+                <div class="analysis" id="chartAnalysis">
+                    <h3>Detailed Analysis</h3>
+                    <div id="analysisContent">
+                        Loading analysis...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeAboutModal()">&times;</span>
+            <div class="modal-header">
+                <h2>About This Project</h2>
+            </div>
+            <div class="modal-body">
+                <h3>Project Purpose</h3>
+                <p>The CSE Job Dashboard is designed to provide comprehensive insights into the current computer science and
+                engineering job market. Using real data collected from various job platforms, we analyze trends in job
+                availability, salary distributions, and geographic concentrations to help stakeholders make informed decisions.</p>
+                
+                <h3>Team Members</h3>
+                <ul style="margin-left: 20px; margin-bottom: 20px; line-height: 1.6;">
+                    <li><strong>Dev Kumar</strong> - Data Collection & Backend Development</li>
+                    <li><strong>Priya Sharma</strong> - Data Analysis & Visualization</li>
+                    <li><strong>Akash Patel</strong> - Frontend Development</li>
+                    <li><strong>Neha Singh</strong> - Project Management & Documentation</li>
+                </ul>
+                
+                <h3>Technology Stack</h3>
+                <p>This project is built using Flask for the backend API, with pandas for data processing. The frontend 
+                utilizes HTML, CSS, and JavaScript with Chart.js for dynamic visualizations. The data is collected 
+                from multiple job posting platforms and consolidated into a structured dataset for analysis.</p>
+                
+                <h3>Contact</h3>
+                <p>For inquiries or feedback about this project, please contact us at cse.jobs.analysis@example.com</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let chartInstance = null;
+        
+        // Open modal and load specific graph
+        function openModal(endpoint) {
+            const modal = document.getElementById('graphModal');
+            modal.style.display = 'block';
+            
+            // Show loader
+            document.getElementById('loaderModal').style.display = 'flex';
+            document.getElementById('chartCanvas').style.display = 'none';
+            
+            // Set modal title and content based on endpoint
+            let title, overview, analysis;
+            
+            if (endpoint === 'jobs-by-title') {
+                title = 'Jobs Distribution by Title';
+                overview = 'This visualization shows the distribution of job postings across different job titles in the tech industry.';
+                analysis = `<p>This visualization aims to provide a clear picture of the current job market demand for various technology roles. By analyzing the count of job postings by title, we can identify which roles are most in-demand in today's tech landscape.</p>
+                <p>From the data presented, we can observe significant variations in demand across different job titles. Positions with higher counts indicate areas where companies are actively hiring, suggesting growing sectors or skill shortages. Conversely, roles with fewer postings may represent either niche specializations or areas with less market activity.</p>
+                <p>For job seekers, this information is invaluable in identifying promising career paths with abundant opportunities. Understanding which roles are most sought after can guide educational and professional development decisions, helping individuals focus on acquiring skills that align with market demands.</p>
+                <p>Recruiters and HR professionals can use this data to benchmark their hiring strategies against market trends. This insight helps in developing competitive compensation packages and realistic recruitment timelines based on the competitiveness of specific roles.</p>`;
+            } 
+            else if (endpoint === 'jobs-by-location') {
+                title = 'Jobs Distribution by Location';
+                overview = 'This chart visualizes how tech job opportunities are distributed across different cities and regions.';
+                analysis = `<p>This geographical analysis aims to highlight which regions and cities currently have the highest concentration of tech job opportunities. By examining job distribution by location, we can identify emerging tech hubs and established centers of technology innovation.</p>
+                <p>The data reveals interesting patterns in job concentration across different locations. Cities with higher job counts likely represent established technology centers with robust tech ecosystems and multiple employers. Areas with fewer listings might be emerging markets or regions where remote work is becoming more prevalent than traditional office setups.</p>
+                <p>For professionals considering relocation, this information provides valuable insight into which areas might offer the most abundant job opportunities. It can help in making informed decisions about where to focus a job search or whether relocation might be beneficial for career growth.</p>
+                <p>Urban planners and economic development agencies can use this data to understand the current state of tech employment in their regions and develop strategies to attract or retain tech talent and companies. This visualization also helps identify potential correlations between technology job concentration and other economic or social factors.</p>`;
+            }
+            else if (endpoint === 'jobs-by-salary') {
+                title = 'Salary Comparison by Job Title';
+                overview = 'This visualization compares minimum, maximum, and average salary ranges across different tech job titles.';
+                analysis = `<p>This salary analysis aims to provide transparency into compensation structures across various tech roles. By comparing minimum, maximum, and average salaries, we can understand not only which positions are most lucrative but also which have the widest salary ranges.</p>
+                <p>The visualization reveals significant variations in compensation across different tech roles. Jobs with higher technical specialization or management responsibilities typically show higher salary ranges. The gap between minimum and maximum salaries within a role indicates the potential for growth and the impact of experience and skills on compensation.</p>
+                <p>For job seekers and professionals planning career moves, this data is crucial for salary negotiations and career planning. Understanding the typical compensation range for specific roles helps candidates set realistic expectations and identify positions that align with their financial goals.</p>
+                <p>Companies can use this information to ensure their compensation packages remain competitive in the current job market. HR departments and hiring managers can benchmark their salary offerings against industry standards to attract and retain top talent. The visualization also helps identify trends in how different specializations are valued in the current tech ecosystem.</p>`;
+            }
+            else if (endpoint === 'job-trends') {
+                title = 'Job Trends Across Top Locations';
+                overview = 'This chart shows how different tech roles are distributed across the top hiring locations.';
+                analysis = `<p>This visualization examines the relationship between job titles and geographical locations, providing insight into how different tech specializations are distributed across various cities and regions. This analysis helps identify location-specific trends in the tech job market.</p>
+                <p>The data highlights interesting patterns in how certain roles concentrate in specific locations. Some cities may show a clear specialization in particular tech areas, while others might have a more diverse distribution of roles. These patterns often reflect the dominant industries or tech ecosystems in each location.</p>
+                <p>For professionals considering specialization or relocation, this information provides valuable guidance on which locations might offer the best opportunities for specific career paths. It helps identify cities where particular skills are in high demand, potentially leading to better job prospects and compensation.</p>
+                <p>Companies planning expansion or considering where to establish new offices can use this data to identify locations with appropriate talent pools for their specific needs. Economic development agencies can also use this information to develop targeted strategies for attracting specific types of tech companies based on existing workforce strengths.</p>`;
+            }
+            
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('chartOverview').textContent = overview;
+            document.getElementById('analysisContent').innerHTML = analysis;
+            
+            // Load the graph
+            loadGraph(endpoint);
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('graphModal').style.display = 'none';
+            if (chartInstance) {
+                chartInstance.destroy();
+                chartInstance = null;
+            }
+        }
+        
+        // Show about modal
+        function showAbout() {
+            document.getElementById('aboutModal').style.display = 'block';
+        }
+        
+        // Close about modal
+        function closeAboutModal() {
+            document.getElementById('aboutModal').style.display = 'none';
+        }
+        
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const graphModal = document.getElementById('graphModal');
+            const aboutModal = document.getElementById('aboutModal');
+            
+            if (event.target === graphModal) {
+                closeModal();
+            }
+            
+            if (event.target === aboutModal) {
+                closeAboutModal();
+            }
+        }
+
+        function loadGraph(endpoint) {
+            fetch(`http://127.0.0.1:5000/${endpoint}`)
+                .then(res => res.json())
+                .then(data => {
+                    // Hide loader and show canvas
+                    document.getElementById('loaderModal').style.display = 'none';
+                    document.getElementById('chartCanvas').style.display = 'block';
+                    
+                    const ctx = document.getElementById('chartCanvas').getContext('2d');
+                    if (chartInstance) chartInstance.destroy();
+
+                    let labels = [], values = [];
+                    
+                    // Chart configuration options
+                    const chartOptions = {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    font: {
+                                        family: "'Poppins', sans-serif",
+                                        size: 14
+                                    },
+                                    padding: 20
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(67, 97, 238, 0.8)',
+                                titleFont: {
+                                    family: "'Poppins', sans-serif",
+                                    size: 14
+                                },
+                                bodyFont: {
+                                    family: "'Poppins', sans-serif",
+                                    size: 13
+                                },
+                                padding: 12,
+                                cornerRadius: 6
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: {
+                                    font: {
+                                        family: "'Poppins', sans-serif"
+                                    }
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    font: {
+                                        family: "'Poppins', sans-serif"
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(200, 200, 200, 0.2)'
+                                }
+                            }
+                        },
+                        animation: {
+                            duration: 1000,
+                            easing: 'easeOutQuart'
+                        }
+                    };
+
+                    if (endpoint === 'jobs-by-title' || endpoint === 'jobs-by-location') {
+                        labels = data.map(item => item.label);
+                        values = data.map(item => item.count);
+                        
+                        const colorPalette = generateColorPalette(values.length);
+                        
+                        chartInstance = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    label: endpoint.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase()),
+                                    data: values,
+                                    backgroundColor: colorPalette,
+                                    borderColor: colorPalette.map(color => color.replace('0.7', '1')),
+                                    borderWidth: 1,
+                                    borderRadius: 4,
+                                    hoverBorderWidth: 2
+                                }]
+                            },
+                            options: chartOptions
+                        });
+                    } else if (endpoint === 'jobs-by-salary') {
+                        const allLabels = data.map(d => d.title);
+                        const max = data.map(d => d.max_salary);
+                        const min = data.map(d => d.min_salary);
+                        const avg = data.map(d => d.avg_salary);
+
+                        chartInstance = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: allLabels,
+                                datasets: [
+                                    { 
+                                        label: "Max Salary",
+                                        data: max,
+                                        backgroundColor: 'rgba(76, 201, 240, 0.7)',
+                                        borderColor: 'rgba(76, 201, 240, 1)',
+                                        borderWidth: 1,
+                                        borderRadius: 4
+                                    },
+                                    { 
+                                        label: "Min Salary",
+                                        data: min,
+                                        backgroundColor: 'rgba(247, 37, 133, 0.7)',
+                                        borderColor: 'rgba(247, 37, 133, 1)',
+                                        borderWidth: 1,
+                                        borderRadius: 4
+                                    },
+                                    { 
+                                        label: "Avg Salary",
+                                        data: avg,
+                                        backgroundColor: 'rgba(67, 97, 238, 0.7)',
+                                        borderColor: 'rgba(67, 97, 238, 1)',
+                                        borderWidth: 1,
+                                        borderRadius: 4
+                                    }
+                                ]
+                            },
+                            options: chartOptions
+                        });
+                    } else if (endpoint === 'job-trends') {
+                        labels = data.map(d => `${d.job} @ ${d.location}`);
+                        values = data.map(d => d.count);
+                        
+                        const colorPalette = generateColorPalette(values.length);
+                        
+                        chartInstance = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    label: "Job Distribution by Location",
+                                    data: values,
+                                    backgroundColor: colorPalette,
+                                    borderColor: colorPalette.map(color => color.replace('0.7', '1')),
+                                    borderWidth: 1,
+                                    borderRadius: 4
+                                }]
+                            },
+                            options: chartOptions
+                        });
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('loaderModal').style.display = 'none';
+                    console.error('Error fetching data:', error);
+                    alert('Failed to load data. Please check if the server is running.');
+                });
+        }
+
+        // Generate a nice color palette for charts
+        function generateColorPalette(count) {
+            const baseColors = [
+                'rgba(76, 201, 240, 0.7)',    // Blue
+                'rgba(67, 97, 238, 0.7)',     // Royal Blue
+                'rgba(58, 12, 163, 0.7)',     // Dark Blue
+                'rgba(114, 9, 183, 0.7)',     // Purple
+                'rgba(247, 37, 133, 0.7)',    // Pink
+                'rgba(181, 23, 158, 0.7)',    // Fuchsia
+                'rgba(86, 11, 173, 0.7)'      // Violet
+            ];
+            
+            let colors = [];
+            for (let i = 0; i < count; i++) {
+                colors.push(baseColors[i % baseColors.length]);
+            }
+            return colors;
+        }
+    </script>
+</body>
+</html>
